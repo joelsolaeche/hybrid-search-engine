@@ -9,7 +9,7 @@ from pinecone import Pinecone, ServerlessSpec
 load_dotenv()
 
 INDEX_NAME = "hybrid-search-lab"
-DIMENSION = 384  # matches all-MiniLM-L6-v2 embeddings
+DIMENSION = 1024  # matches Pinecone inference (multilingual-e5-large)
 METRIC = "cosine"
 
 

@@ -2,12 +2,9 @@
 
 import hashlib
 
-from sentence_transformers import SentenceTransformer
-
 from pinecone_setup import get_pinecone_client, setup_index
 
-# Load embedding model once (downloads ~80MB on first run)
-embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
+EMBED_MODEL = "multilingual-e5-large"
 
 
 def chunk_document(
@@ -48,9 +45,25 @@ def chunk_document(
 
 
 def get_embeddings_batch(texts: list[str]) -> list[list[float]]:
-    """Embed a batch of texts using sentence-transformers."""
-    embeddings = embedding_model.encode(texts, normalize_embeddings=True)
-    return embeddings.tolist()
+    """Embed a batch of texts using Pinecone inference API."""
+    pc = get_pinecone_client()
+    result = pc.inference.embed(
+        model=EMBED_MODEL,
+        inputs=texts,
+        parameters={"input_type": "passage"},
+    )
+    return [e.values for e in result.data]
+
+
+def embed_query(query: str) -> list[float]:
+    """Embed a search query using Pinecone inference API."""
+    pc = get_pinecone_client()
+    result = pc.inference.embed(
+        model=EMBED_MODEL,
+        inputs=[query],
+        parameters={"input_type": "query"},
+    )
+    return result.data[0].values
 
 
 def index_document(doc_id: str, title: str, text: str) -> dict:
@@ -100,7 +113,6 @@ def index_document(doc_id: str, title: str, text: str) -> dict:
 
 
 if __name__ == "__main__":
-    # Quick test with a sample document
     sample_text = (
         "Hybrid search combines the strengths of vector-based semantic search "
         "with traditional keyword-based search. Vector search excels at understanding "

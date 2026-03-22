@@ -1,6 +1,6 @@
 """Step 4: Hybrid search — weighted scoring and Reciprocal Rank Fusion."""
 
-from indexing import embedding_model, get_embeddings_batch
+from indexing import embed_query as _embed_query
 from pinecone_setup import get_pinecone_client, setup_index
 from bm25 import BM25Index
 
@@ -22,7 +22,7 @@ def get_pinecone_index():
 
 def embed_query(query: str) -> list[float]:
     """Embed a search query."""
-    return get_embeddings_batch([query])[0]
+    return _embed_query(query)
 
 
 def vector_search(query_embedding: list[float], limit: int = 20) -> list[dict]:
